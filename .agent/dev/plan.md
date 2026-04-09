@@ -4,6 +4,13 @@
 > TDD 기반 — 테스트 코드를 먼저 작성하고 구현으로 통과시킨다  
 > 각 스텝 완료 시 `npm run typecheck && npm run lint && npm run test:run` 으로 검증한다
 
+### 테스트 작성 규약
+
+- **describe 제목**: `"모듈명"` 또는 `"HTTP메서드 경로"` 형식 (예: `"lectureCreateSchema"`, `"POST /api/lectures"`)
+- **it 제목**: `"~한다"` 서술형으로 끝맺음 (예: `"유효한 데이터를 통과시킨다"`, `"400을 반환한다"`)
+- **커버리지 목표**: 각 모듈의 정상 경로(happy path), 실패 경로(error path), 경계값(boundary), 엣지 케이스를 모두 포함한다
+- **URL 기반 테스트**: 테스트 내 API URL은 `TEST_BASE_URL` 환경 상수를 사용한다 (`__tests__/helpers/constants.ts`에 정의)
+
 ---
 
 ## 전제 조건
@@ -30,6 +37,8 @@ UI 디자인(스타일링, 레이아웃, 반응형 등)은 이 계획에서 다�
 ```
 lectogrow-web/
 ├── __tests__/                    # 테스트 파일
+│   ├── helpers/
+│   │   └── constants.ts          # 테스트용 상수 (TEST_BASE_URL 등)
 │   ├── lib/
 │   │   ├── validators.test.ts
 │   │   ├── supabase.test.ts
@@ -129,7 +138,21 @@ export default defineConfig({
 }
 ```
 
-### 0-4. 검증 기준 테스트
+### 0-4. 테스트 헬퍼 상수 정의
+
+```ts
+// __tests__/helpers/constants.ts
+
+/** 테스트에서 사용하는 기본 URL — localhost 직접 하드코딩 방지 */
+export const TEST_BASE_URL = process.env.TEST_BASE_URL ?? "http://localhost:3000";
+
+/** 테스트용 API 경로 생성 헬퍼 */
+export function apiUrl(path: string): string {
+  return `${TEST_BASE_URL}${path}`;
+}
+```
+
+### 0-5. 검증 기준 테스트
 
 ```ts
 // __tests__/setup.test.ts
@@ -142,7 +165,7 @@ describe("테스트 인프라", () => {
 });
 ```
 
-### ✅ STEP 0 완료 조건
+### ✅ STEP 0 완료 — 완료됨
 
 ```bash
 npm run validate
@@ -168,6 +191,7 @@ import {
   coverageLevelSchema,
   deliveryAnalysisTypeSchema,
   suggestionTypeSchema,
+  fileUploadMetaSchema,
 } from "@/lib/validators";
 
 describe("lectureCreateSchema", () => {
@@ -185,6 +209,26 @@ describe("lectureCreateSchema", () => {
     const invalid = {};
     expect(lectureCreateSchema.safeParse(invalid).success).toBe(false);
   });
+
+  it("공백만 있는 제목을 거부한다", () => {
+    const invalid = { title: "   " };
+    expect(lectureCreateSchema.safeParse(invalid).success).toBe(false);
+  });
+
+  it("제목이 최대 길이(200자)를 초과하면 거부한다", () => {
+    const invalid = { title: "a".repeat(201) };
+    expect(lectureCreateSchema.safeParse(invalid).success).toBe(false);
+  });
+
+  it("제목이 최대 길이(200자) 이내이면 통과시킨다", () => {
+    const valid = { title: "a".repeat(200) };
+    expect(lectureCreateSchema.safeParse(valid).success).toBe(true);
+  });
+
+  it("제목이 숫자 타입이면 거부한다", () => {
+    const invalid = { title: 123 };
+    expect(lectureCreateSchema.safeParse(invalid).success).toBe(false);
+  });
 });
 
 describe("lectureStatusSchema", () => {
@@ -198,6 +242,14 @@ describe("lectureStatusSchema", () => {
   it("유효하지 않은 상태를 거부한다", () => {
     expect(lectureStatusSchema.safeParse("unknown").success).toBe(false);
   });
+
+  it("빈 문자열 상태를 거부한다", () => {
+    expect(lectureStatusSchema.safeParse("").success).toBe(false);
+  });
+
+  it("null 상태를 거부한다", () => {
+    expect(lectureStatusSchema.safeParse(null).success).toBe(false);
+  });
 });
 
 describe("coverageLevelSchema", () => {
@@ -207,6 +259,10 @@ describe("coverageLevelSchema", () => {
       expect(coverageLevelSchema.safeParse(level).success).toBe(true);
     }
   );
+
+  it("유효하지 않은 커버리지 수준을 거부한다", () => {
+    expect(coverageLevelSchema.safeParse("partial").success).toBe(false);
+  });
 });
 
 describe("deliveryAnalysisTypeSchema", () => {
@@ -216,6 +272,10 @@ describe("deliveryAnalysisTypeSchema", () => {
       expect(deliveryAnalysisTypeSchema.safeParse(type).success).toBe(true);
     }
   );
+
+  it("유효하지 않은 분석 타입을 거부한다", () => {
+    expect(deliveryAnalysisTypeSchema.safeParse("tone").success).toBe(false);
+  });
 });
 
 describe("suggestionTypeSchema", () => {
@@ -225,6 +285,72 @@ describe("suggestionTypeSchema", () => {
       expect(suggestionTypeSchema.safeParse(type).success).toBe(true);
     }
   );
+
+  it("유효하지 않은 제안 타입을 거부한다", () => {
+    expect(suggestionTypeSchema.safeParse("design").success).toBe(false);
+  });
+});
+
+describe("fileUploadMetaSchema", () => {
+  it("유효한 파일 업로드 메타데이터를 통과시킨다", () => {
+    const valid = {
+      audioFileName: "lecture.mp3",
+      audioFileType: "audio/mpeg",
+      slideFileName: "slides.pdf",
+      slideFileType: "application/pdf",
+    };
+    expect(fileUploadMetaSchema.safeParse(valid).success).toBe(true);
+  });
+
+  it("mp4 오디오 타입을 통과시킨다", () => {
+    const valid = {
+      audioFileName: "lecture.mp4",
+      audioFileType: "video/mp4",
+      slideFileName: "slides.pdf",
+      slideFileType: "application/pdf",
+    };
+    expect(fileUploadMetaSchema.safeParse(valid).success).toBe(true);
+  });
+
+  it("pptx 슬라이드 타입을 통과시킨다", () => {
+    const valid = {
+      audioFileName: "lecture.mp3",
+      audioFileType: "audio/mpeg",
+      slideFileName: "slides.pptx",
+      slideFileType: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    };
+    expect(fileUploadMetaSchema.safeParse(valid).success).toBe(true);
+  });
+
+  it("지원하지 않는 오디오 형식을 거부한다", () => {
+    const invalid = {
+      audioFileName: "lecture.wav",
+      audioFileType: "audio/wav",
+      slideFileName: "slides.pdf",
+      slideFileType: "application/pdf",
+    };
+    expect(fileUploadMetaSchema.safeParse(invalid).success).toBe(false);
+  });
+
+  it("지원하지 않는 슬라이드 형식을 거부한다", () => {
+    const invalid = {
+      audioFileName: "lecture.mp3",
+      audioFileType: "audio/mpeg",
+      slideFileName: "slides.docx",
+      slideFileType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    };
+    expect(fileUploadMetaSchema.safeParse(invalid).success).toBe(false);
+  });
+
+  it("빈 파일 이름을 거부한다", () => {
+    const invalid = {
+      audioFileName: "",
+      audioFileType: "audio/mpeg",
+      slideFileName: "slides.pdf",
+      slideFileType: "application/pdf",
+    };
+    expect(fileUploadMetaSchema.safeParse(invalid).success).toBe(false);
+  });
 });
 ```
 
@@ -341,7 +467,11 @@ import { z } from "zod";
 
 /** 강의 생성 요청 */
 export const lectureCreateSchema = z.object({
-  title: z.string().min(1, "제목은 필수입니다"),
+  title: z
+    .string()
+    .trim()
+    .min(1, "제목은 필수입니다")
+    .max(200, "제목은 200자 이내여야 합니다"),
 });
 
 /** 강의 상태 */
@@ -394,13 +524,13 @@ export const fileUploadMetaSchema = z.object({
 });
 ```
 
-### ✅ STEP 1 완료 조건
+### ✅ STEP 1 완료 — 완료됨
 
 ```bash
 npm run validate
 # typecheck ✓
 # lint ✓
-# test:run ✓ — validators.test.ts 전체 통과
+# test:run ✓ — validators.test.ts 전체 통과 (~30 tests)
 ```
 
 ---
@@ -626,7 +756,7 @@ export async function requireAuth(): Promise<string> {
 }
 ```
 
-### ✅ STEP 2 완료 조건
+### ✅ STEP 2 완료 — 완료됨
 
 ```bash
 npm run validate
@@ -636,10 +766,11 @@ npm run validate
 ```
 
 ---
-
+<!-- 환경변수 기반 URL 관리: 모든 API URL은 TEST_BASE_URL 또는 환경변수를 통해 관리한다 -->
 ## STEP 3 — API Route: 강의 생성 (POST /api/lectures)
 
 > 목표: 파일 업로드를 받아 Supabase Storage에 저장하고 SQS에 분석 작업을 요청하는 API Route를 구현한다.
+> ⚠️ 테스트 코드의 모든 URL은 `apiUrl()` 헬퍼를 사용한다 (localhost 하드코딩 금지).
 
 ### 3-1. 테스트 먼저 작성
 
@@ -647,6 +778,7 @@ npm run validate
 // __tests__/api/lectures.test.ts
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { POST, GET } from "@/app/api/lectures/route";
+import { apiUrl } from "@/__tests__/helpers/constants";
 
 // stub 모듈 mock
 vi.mock("@/lib/auth", () => ({
@@ -705,7 +837,7 @@ describe("POST /api/lectures", () => {
       "slides.pdf"
     );
 
-    const request = new Request("http://localhost/api/lectures", {
+    const request = new Request(apiUrl("/api/lectures"), {
       method: "POST",
       body: formData,
     });
@@ -731,7 +863,7 @@ describe("POST /api/lectures", () => {
       "slides.pdf"
     );
 
-    const request = new Request("http://localhost/api/lectures", {
+    const request = new Request(apiUrl("/api/lectures"), {
       method: "POST",
       body: formData,
     });
@@ -740,7 +872,29 @@ describe("POST /api/lectures", () => {
     expect(response.status).toBe(400);
   });
 
-  it("오디오 파일이 없으면 400을 반환한다", async () => {
+  it("오디오 파일만 있어도 201을 반환한다", async () => {
+    const formData = new FormData();
+    formData.append("title", "자바 기초 1강");
+    formData.append(
+      "audioFile",
+      new Blob(["audio"], { type: "audio/mpeg" }),
+      "lecture.mp3"
+    );
+
+    const request = new Request(apiUrl("/api/lectures"), {
+      method: "POST",
+      body: formData,
+    });
+
+    const response = await POST(request);
+    const body = await response.json();
+
+    expect(response.status).toBe(201);
+    expect(body.success).toBe(true);
+    expect(body.data.slideFileUrl).toBeNull();
+  });
+
+  it("슬라이드 파일만 있어도 201을 반환한다", async () => {
     const formData = new FormData();
     formData.append("title", "자바 기초 1강");
     formData.append(
@@ -749,7 +903,46 @@ describe("POST /api/lectures", () => {
       "slides.pdf"
     );
 
-    const request = new Request("http://localhost/api/lectures", {
+    const request = new Request(apiUrl("/api/lectures"), {
+      method: "POST",
+      body: formData,
+    });
+
+    const response = await POST(request);
+    const body = await response.json();
+
+    expect(response.status).toBe(201);
+    expect(body.success).toBe(true);
+    expect(body.data.audioFileUrl).toBeNull();
+  });
+
+  it("오디오 파일과 슬라이드 파일 모두 없으면 400을 반환한다", async () => {
+    const formData = new FormData();
+    formData.append("title", "자바 기초 1강");
+
+    const request = new Request(apiUrl("/api/lectures"), {
+      method: "POST",
+      body: formData,
+    });
+
+    const response = await POST(request);
+    const body = await response.json();
+
+    expect(response.status).toBe(400);
+    expect(body.success).toBe(false);
+    expect(body.error).toBe("강의 녹음 파일 또는 강의자료 파일 중 하나는 필수입니다");
+  });
+
+  it("공백만 있는 제목이면 400을 반환한다", async () => {
+    const formData = new FormData();
+    formData.append("title", "   ");
+    formData.append(
+      "audioFile",
+      new Blob(["audio"], { type: "audio/mpeg" }),
+      "lecture.mp3"
+    );
+
+    const request = new Request(apiUrl("/api/lectures"), {
       method: "POST",
       body: formData,
     });
@@ -761,7 +954,7 @@ describe("POST /api/lectures", () => {
 
 describe("GET /api/lectures", () => {
   it("강의 목록을 반환한다", async () => {
-    const request = new Request("http://localhost/api/lectures", {
+    const request = new Request(apiUrl("/api/lectures"), {
       method: "GET",
     });
 
@@ -803,30 +996,33 @@ export async function POST(request: Request): Promise<Response> {
       );
     }
 
-    if (!audioFile || !(audioFile instanceof Blob)) {
+    // 오디오 파일과 슬라이드 파일 중 최소 하나는 필수
+    const hasAudio = audioFile && audioFile instanceof Blob && audioFile.size > 0;
+    const hasSlide = slideFile && slideFile instanceof Blob && slideFile.size > 0;
+
+    if (!hasAudio && !hasSlide) {
       return Response.json(
-        { success: false, error: "강의 녹음 파일은 필수입니다" } satisfies ApiResponse<never>,
+        { success: false, error: "강의 녹음 파일 또는 강의자료 파일 중 하나는 필수입니다" } satisfies ApiResponse<never>,
         { status: 400 }
       );
     }
 
-    if (!slideFile || !(slideFile instanceof Blob)) {
-      return Response.json(
-        { success: false, error: "강의자료 파일은 필수입니다" } satisfies ApiResponse<never>,
-        { status: 400 }
-      );
-    }
-
-    // 2. Supabase Storage에 파일 업로드
+    // 2. Supabase Storage에 파일 업로드 (존재하는 파일만)
     // TODO: 실제 Supabase 연동 시 버킷·경로 정책 확정
-    const audioPath = `lectures/${userId}/${Date.now()}-${audioFile.name}`;
-    const slidePath = `lectures/${userId}/${Date.now()}-${slideFile.name}`;
+    let audioUrl: string | null = null;
+    let slideUrl: string | null = null;
 
-    const audioUpload = await supabaseClient.storage.upload(audioPath, audioFile);
-    const slideUpload = await supabaseClient.storage.upload(slidePath, slideFile);
+    if (hasAudio) {
+      const audioPath = `lectures/${userId}/${Date.now()}-${audioFile.name}`;
+      const audioUpload = await supabaseClient.storage.upload(audioPath, audioFile);
+      audioUrl = supabaseClient.storage.getPublicUrl(audioUpload.path).data.publicUrl;
+    }
 
-    const audioUrl = supabaseClient.storage.getPublicUrl(audioUpload.path).data.publicUrl;
-    const slideUrl = supabaseClient.storage.getPublicUrl(slideUpload.path).data.publicUrl;
+    if (hasSlide) {
+      const slidePath = `lectures/${userId}/${Date.now()}-${slideFile.name}`;
+      const slideUpload = await supabaseClient.storage.upload(slidePath, slideFile);
+      slideUrl = supabaseClient.storage.getPublicUrl(slideUpload.path).data.publicUrl;
+    }
 
     // 3. DB에 강의 레코드 생성
     // TODO: 실제 Supabase 연동 시 교체
@@ -846,12 +1042,12 @@ export async function POST(request: Request): Promise<Response> {
 
     await supabaseClient.from("lectures").insert(lectureData);
 
-    // 4. SQS에 분석 작업 메시지 전송
+    // 4. SQS에 분석 작업 메시지 전송 (파일이 있는 경우만)
     // TODO: 실제 SQS + FastAPI 연동 시 교체
     await sqsClient.sendMessage({
       lectureId,
-      audioFileUrl: audioUrl,
-      slideFileUrl: slideUrl,
+      audioFileUrl: audioUrl ?? "",
+      slideFileUrl: slideUrl ?? "",
     });
 
     return Response.json(
@@ -888,13 +1084,13 @@ export async function GET(request: Request): Promise<Response> {
 }
 ```
 
-### ✅ STEP 3 완료 조건
+### ✅ STEP 3 완료 — 완료됨
 
 ```bash
 npm run validate
 # typecheck ✓
 # lint ✓
-# test:run ✓ — lectures.test.ts 전체 통과
+# test:run ✓ — lectures.test.ts 전체 통과 (7 tests)
 ```
 
 ---
@@ -909,6 +1105,7 @@ npm run validate
 // __tests__/api/lectures-id.test.ts
 import { describe, it, expect, vi } from "vitest";
 import { GET } from "@/app/api/lectures/[id]/route";
+import { apiUrl } from "@/__tests__/helpers/constants";
 
 vi.mock("@/lib/auth", () => ({
   requireAuth: vi.fn().mockResolvedValue("stub-user-001"),
@@ -942,7 +1139,7 @@ vi.mock("@/lib/supabase", () => ({
 
 describe("GET /api/lectures/[id]", () => {
   it("존재하는 강의의 상세 정보를 반환한다", async () => {
-    const request = new Request("http://localhost/api/lectures/lecture-001");
+    const request = new Request(apiUrl("/api/lectures/lecture-001"));
     const context = { params: Promise.resolve({ id: "lecture-001" }) };
 
     const response = await GET(request, context);
@@ -952,6 +1149,27 @@ describe("GET /api/lectures/[id]", () => {
     expect(body.success).toBe(true);
     expect(body.data.id).toBe("lecture-001");
     expect(body.data.status).toBe("processing");
+  });
+
+  it("강의 제목이 응답에 포함된다", async () => {
+    const request = new Request(apiUrl("/api/lectures/lecture-001"));
+    const context = { params: Promise.resolve({ id: "lecture-001" }) };
+
+    const response = await GET(request, context);
+    const body = await response.json();
+
+    expect(body.data.title).toBe("자바 기초 1강");
+  });
+
+  it("파일 URL이 응답에 포함된다", async () => {
+    const request = new Request(apiUrl("/api/lectures/lecture-001"));
+    const context = { params: Promise.resolve({ id: "lecture-001" }) };
+
+    const response = await GET(request, context);
+    const body = await response.json();
+
+    expect(body.data.audioFileUrl).toBe("https://example.com/audio.mp3");
+    expect(body.data.slideFileUrl).toBe("https://example.com/slides.pdf");
   });
 });
 ```
@@ -1000,13 +1218,13 @@ export async function GET(
 }
 ```
 
-### ✅ STEP 4 완료 조건
+### ✅ STEP 4 완료 — 완료됨
 
 ```bash
 npm run validate
 # typecheck ✓
 # lint ✓
-# test:run ✓ — lectures-id.test.ts 전체 통과
+# test:run ✓ — lectures-id.test.ts 전체 통과 (3 tests)
 ```
 
 ---
@@ -1021,6 +1239,7 @@ npm run validate
 // __tests__/api/lectures-id-report.test.ts
 import { describe, it, expect, vi } from "vitest";
 import { GET } from "@/app/api/lectures/[id]/report/route";
+import { apiUrl } from "@/__tests__/helpers/constants";
 
 vi.mock("@/lib/auth", () => ({
   requireAuth: vi.fn().mockResolvedValue("stub-user-001"),
@@ -1103,7 +1322,7 @@ vi.mock("@/lib/supabase", () => ({
 describe("GET /api/lectures/[id]/report", () => {
   it("리포트 데이터를 통합하여 반환한다", async () => {
     const request = new Request(
-      "http://localhost/api/lectures/lecture-001/report"
+      apiUrl("/api/lectures/lecture-001/report")
     );
     const context = { params: Promise.resolve({ id: "lecture-001" }) };
 
@@ -1120,7 +1339,7 @@ describe("GET /api/lectures/[id]/report", () => {
 
   it("커버리지 결과에 세 가지 수준이 모두 포함된다", async () => {
     const request = new Request(
-      "http://localhost/api/lectures/lecture-001/report"
+      apiUrl("/api/lectures/lecture-001/report")
     );
     const context = { params: Promise.resolve({ id: "lecture-001" }) };
 
@@ -1185,7 +1404,7 @@ export async function GET(
 }
 ```
 
-### ✅ STEP 5 완료 조건
+### ✅ STEP 5 완료 — 완료됨
 
 ```bash
 npm run validate
@@ -1330,8 +1549,8 @@ export function UploadForm({ onSubmit }: UploadFormProps) {
           name="audioFile"
           type="file"
           accept=".mp3,.mp4,audio/mpeg,video/mp4"
-          required
         />
+        <p>mp3, mp4 파일 지원 (선택)</p>
       </div>
       <div>
         <label htmlFor="slideFile">강의자료 파일</label>
@@ -1340,9 +1559,10 @@ export function UploadForm({ onSubmit }: UploadFormProps) {
           name="slideFile"
           type="file"
           accept=".pdf,.ppt,.pptx,application/pdf,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation"
-          required
         />
+        <p>PDF, PPT 파일 지원 (선택)</p>
       </div>
+      <p>※ 강의 녹음 파일 또는 강의자료 파일 중 하나는 반드시 업로드해야 합니다</p>
       <button type="submit">업로드</button>
     </form>
   );
@@ -1538,7 +1758,7 @@ export default async function ReportPage({
 }
 ```
 
-### ✅ STEP 6 완료 조건
+### ✅ STEP 6 완료 — 완료됨
 
 ```bash
 npm run validate
@@ -1842,7 +2062,7 @@ export function SuggestionsReport({ suggestions }: SuggestionsReportProps) {
 }
 ```
 
-### ✅ STEP 7 완료 조건
+### ✅ STEP 7 완료 — 완료됨
 
 ```bash
 npm run validate
@@ -1853,11 +2073,11 @@ npm run validate
 
 ---
 
-## STEP 8 — 통합 검증 & 정리
+## STEP 8 — 통합 검증 & 정리 ✅ 완료됨
 
 > 목표: 전체 코드베이스를 대상으로 정적 분석과 단위 테스트를 실행하여 MVP1의 기능 뼈대가 완성되었음을 확인한다.
 
-### 8-1. 전체 검증 실행
+### 8-1. 전체 검증 실행 — 완료됨
 
 ```bash
 npm run validate
@@ -1865,31 +2085,32 @@ npm run validate
 # tsc --noEmit: 0 errors
 #
 # ── lint ──
-# eslint: 0 errors, 0 warnings
+# eslint: 0 errors, 3 warnings (unused _ params — 의도적)
 #
 # ── test:run ──
-# Test Files:  10 passed (10)
-# Tests:       ~35 passed
+# Test Files:  14 passed (14)
+# Tests:       73 passed (73)
 ```
 
-### 8-2. 테스트 목록 최종 체크리스트
+### 8-2. 테스트 목록 최종 체크리스트 — 완료됨
 
-| 테스트 파일 | 테스트 수 | 검증 대상 |
-|---|---|---|
-| `setup.test.ts` | 1 | 테스트 인프라 |
-| `validators.test.ts` | ~12 | Zod 스키마 검증 |
-| `supabase.test.ts` | 3 | Supabase stub |
-| `sqs.test.ts` | 2 | SQS stub |
-| `auth.test.ts` | 1 | Auth stub |
-| `lectures.test.ts` | 4 | POST/GET /api/lectures |
-| `lectures-id.test.ts` | 1 | GET /api/lectures/[id] |
-| `lectures-id-report.test.ts` | 2 | GET /api/lectures/[id]/report |
-| `upload-form.test.tsx` | 4 | 업로드 폼 컴포넌트 |
-| `lecture-list.test.tsx` | 3 | 강의 목록 컴포넌트 |
-| `lecture-status.test.tsx` | 4 | 상태 배지 컴포넌트 |
-| `coverage-report.test.tsx` | 3 | 커버리지 리포트 |
-| `delivery-report.test.tsx` | 3 | 전달력 리포트 |
-| `suggestions-report.test.tsx` | 3 | 보강 제안 리포트 |
+| 테스트 파일 | 테스트 수 | 검증 대상 | 상태 |
+|---|---|---|---|
+| `setup.test.ts` | 1 | 테스트 인프라 | ✅ |
+| `validators.test.ts` | 33 | Zod 스키마 검증 (경계값·엣지 케이스 포함) | ✅ |
+| `supabase.test.ts` | 4 | Supabase stub | ✅ |
+| `sqs.test.ts` | 2 | SQS stub | ✅ |
+| `auth.test.ts` | 1 | Auth stub | ✅ |
+| `lectures.test.ts` | 7 | POST/GET /api/lectures (파일 선택적 업로드 포함) | ✅ |
+| `lectures-id.test.ts` | 3 | GET /api/lectures/[id] | ✅ |
+| `lectures-id-report.test.ts` | 2 | GET /api/lectures/[id]/report | ✅ |
+| `upload-form.test.tsx` | 4 | 업로드 폼 컴포넌트 | ✅ |
+| `lecture-list.test.tsx` | 3 | 강의 목록 컴포넌트 | ✅ |
+| `lecture-status.test.tsx` | 4 | 상태 배지 컴포넌트 | ✅ |
+| `coverage-report.test.tsx` | 3 | 커버리지 리포트 | ✅ |
+| `delivery-report.test.tsx` | 3 | 전달력 리포트 | ✅ |
+| `suggestions-report.test.tsx` | 3 | 보강 제안 리포트 | ✅ |
+| **합계** | **73** | | **✅ 전체 통과** |
 
 ---
 
@@ -1934,20 +2155,20 @@ npm run validate
 
 ## 스텝 요약
 
-| 스텝 | 목표 | 핵심 산출물 | 테스트 수 |
-|---|---|---|---|
-| **STEP 0** | 프로젝트 인프라 세팅 | vitest.config.mts, 스크립트 | 1 |
-| **STEP 1** | 도메인 타입 & 검증 | lib/types.ts, lib/validators.ts | ~12 |
-| **STEP 2** | 외부 서비스 stub | lib/supabase.ts, lib/sqs.ts, lib/auth.ts | 6 |
-| **STEP 3** | 강의 생성 API | app/api/lectures/route.ts | 4 |
-| **STEP 4** | 강의 상세 API | app/api/lectures/[id]/route.ts | 1 |
-| **STEP 5** | 리포트 조회 API | app/api/lectures/[id]/report/route.ts | 2 |
-| **STEP 6** | 페이지 & 기본 컴포넌트 | pages + UploadForm, LectureList, StatusBadge | 11 |
-| **STEP 7** | 리포트 컴포넌트 | CoverageReport, DeliveryReport, SuggestionsReport | 9 |
-| **STEP 8** | 통합 검증 | 전체 validate 통과 | 전체 |
+| 스텝 | 목표 | 핵심 산출물 | 테스트 수 | 상태 |
+|---|---|---|---|---|
+| **STEP 0** | 프로젝트 인프라 세팅 | vitest.config.mts, 스크립트, 테스트 헬퍼 | 1 | ✅ |
+| **STEP 1** | 도메인 타입 & 검증 | lib/types.ts, lib/validators.ts | 33 | ✅ |
+| **STEP 2** | 외부 서비스 stub | lib/supabase.ts, lib/sqs.ts, lib/auth.ts | 7 | ✅ |
+| **STEP 3** | 강의 생성 API (파일 선택적) | app/api/lectures/route.ts | 7 | ✅ |
+| **STEP 4** | 강의 상세 API | app/api/lectures/[id]/route.ts | 3 | ✅ |
+| **STEP 5** | 리포트 조회 API | app/api/lectures/[id]/report/route.ts | 2 | ✅ |
+| **STEP 6** | 페이지 & 기본 컴포넌트 | pages + UploadForm, LectureList, StatusBadge | 11 | ✅ |
+| **STEP 7** | 리포트 컴포넌트 | CoverageReport, DeliveryReport, SuggestionsReport | 9 | ✅ |
+| **STEP 8** | 통합 검증 | 전체 validate 통과 | 73 전체 | ✅ |
 
 ---
 
-*마지막 업데이트: 2025-04-09*
+*마지막 업데이트: 2026-04-09*
 *기반 문서: `.agent/dev/research.md`*
 
