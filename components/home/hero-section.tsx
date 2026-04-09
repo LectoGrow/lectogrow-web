@@ -38,15 +38,7 @@ export function HeroSection() {
           <a href="/dashboard/new" className="btn-primary">
             강의 분석 시작하기 →
           </a>
-          <a href="#how-it-works" className="btn-outline">
-            어떻게 동작하나요?
-          </a>
         </div>
-
-        {/* Trust text */}
-        <p style={{ marginTop: "2rem", fontSize: "0.875rem", color: "#9ca3af" }}>
-          무료로 시작 · 신용카드 불필요 · 평균 분석 시간 <strong style={{ color: "#f97316" }}>3분</strong>
-        </p>
       </div>
     </section>
   );
