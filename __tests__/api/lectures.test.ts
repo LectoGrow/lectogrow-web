@@ -8,31 +8,47 @@ vi.mock("@/lib/auth", () => ({
   requireAuth: vi.fn().mockResolvedValue("stub-user-001"),
 }));
 
+// mock 구조 변경 사유: lib/supabase.ts가 stub에서 실제 createClient()로 교체되어
+// storage.from("bucket").upload() 체이닝, from().insert().select().single() 체이닝,
+// from().select().eq().order() 체이닝 등 호출 패턴이 변경됨.
+// insert()는 입력 데이터를 반영하여 반환 (실제 Supabase 동작과 동일).
 vi.mock("@/lib/supabase", () => ({
   supabaseClient: {
     storage: {
-      upload: vi
-        .fn()
-        .mockResolvedValue({ path: "audio/test.mp3", error: null }),
-      getPublicUrl: vi.fn().mockReturnValue({
-        data: { publicUrl: "https://stub.supabase.co/audio/test.mp3" },
+      from: vi.fn().mockReturnValue({
+        upload: vi
+          .fn()
+          .mockResolvedValue({ data: { path: "audio/test.mp3" }, error: null }),
+        getPublicUrl: vi.fn().mockReturnValue({
+          data: { publicUrl: "https://stub.supabase.co/audio/test.mp3" },
+        }),
       }),
     },
     from: vi.fn().mockReturnValue({
-      insert: vi.fn().mockResolvedValue({
-        data: {
-          id: "lecture-001",
-          title: "테스트 강의",
-          status: "uploaded",
-        },
-        error: null,
-      }),
-      select: vi.fn().mockResolvedValue({
-        data: [],
-        error: null,
-      }),
-      eq: vi.fn().mockReturnValue({
-        select: vi.fn().mockResolvedValue({ data: [], error: null }),
+      insert: vi.fn().mockImplementation((insertData: Record<string, unknown>) => ({
+        select: vi.fn().mockReturnValue({
+          single: vi.fn().mockResolvedValue({
+            data: {
+              id: "lecture-001",
+              user_id: insertData.user_id ?? "stub-user-001",
+              title: insertData.title ?? "테스트 강의",
+              audio_file_url: insertData.audio_file_url ?? null,
+              slide_file_url: insertData.slide_file_url ?? null,
+              status: insertData.status ?? "uploaded",
+              created_at: "2025-01-01T00:00:00Z",
+              updated_at: "2025-01-01T00:00:00Z",
+            },
+            error: null,
+          }),
+        }),
+      })),
+      select: vi.fn().mockReturnValue({
+        eq: vi.fn().mockReturnValue({
+          order: vi.fn().mockResolvedValue({
+            data: [],
+            error: null,
+          }),
+        }),
       }),
     }),
   },

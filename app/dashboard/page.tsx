@@ -1,14 +1,27 @@
 import { LectureList } from "./_components/lecture-list";
+import { supabaseClient } from "@/lib/supabase";
+import { getCurrentUserId } from "@/lib/auth";
+import type { LectureRow } from "@/lib/types";
+import { toLecture } from "@/lib/types";
 
-// TODO: 실제 Supabase 연동 시 서버 컴포넌트에서 직접 데이터 fetch
-export default function DashboardPage() {
-  // stub: 빈 배열로 렌더링 — 실제 연동 시 API 호출로 교체
+export default async function DashboardPage() {
+  const userId = await getCurrentUserId();
+
+  const { data, error } = await supabaseClient
+    .from("lectures")
+    .select("*")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false });
+
+  const lectures = error
+    ? []
+    : (data ?? []).map((row) => toLecture(row as LectureRow));
+
   return (
     <div>
       <h1>내 강의</h1>
       <a href="/dashboard/new">새 강의 업로드</a>
-      <LectureList lectures={[]} />
+      <LectureList lectures={lectures} />
     </div>
   );
 }
-

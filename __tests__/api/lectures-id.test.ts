@@ -7,23 +7,28 @@ vi.mock("@/lib/auth", () => ({
   requireAuth: vi.fn().mockResolvedValue("stub-user-001"),
 }));
 
+// mock 구조 변경 사유: API Route가 .eq("id", id).eq("user_id", userId).single()로
+// 두 번 eq()를 체이닝하게 변경됨. 또한 DB Row는 snake_case이고
+// toLecture()로 camelCase 변환을 거치므로, mock 데이터도 snake_case로 변경.
 vi.mock("@/lib/supabase", () => ({
   supabaseClient: {
     from: vi.fn().mockReturnValue({
       select: vi.fn().mockReturnValue({
         eq: vi.fn().mockReturnValue({
-          single: vi.fn().mockResolvedValue({
-            data: {
-              id: "lecture-001",
-              userId: "stub-user-001",
-              title: "자바 기초 1강",
-              audioFileUrl: "https://example.com/audio.mp3",
-              slideFileUrl: "https://example.com/slides.pdf",
-              status: "processing",
-              createdAt: "2025-01-01T00:00:00Z",
-              updatedAt: "2025-01-01T00:00:00Z",
-            },
-            error: null,
+          eq: vi.fn().mockReturnValue({
+            single: vi.fn().mockResolvedValue({
+              data: {
+                id: "lecture-001",
+                user_id: "stub-user-001",
+                title: "자바 기초 1강",
+                audio_file_url: "https://example.com/audio.mp3",
+                slide_file_url: "https://example.com/slides.pdf",
+                status: "processing",
+                created_at: "2025-01-01T00:00:00Z",
+                updated_at: "2025-01-01T00:00:00Z",
+              },
+              error: null,
+            }),
           }),
         }),
       }),

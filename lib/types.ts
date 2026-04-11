@@ -97,3 +97,98 @@ export interface ApiResponse<T> {
   error?: string;
 }
 
+// ─── DB Row 타입 (snake_case — Supabase 쿼리 결과 직접 매핑) ───
+
+/** DB lectures 테이블 행 */
+export interface LectureRow {
+  id: string;
+  user_id: string;
+  title: string;
+  audio_file_url: string | null;
+  slide_file_url: string | null;
+  status: string;
+  created_at: string;
+  updated_at: string;
+}
+
+/** DB coverage_results 테이블 행 */
+export interface CoverageResultRow {
+  id: string;
+  lecture_id: string;
+  slide_number: number;
+  coverage_level: string;
+  detail: Record<string, string | number | boolean>;
+  created_at: string;
+}
+
+/** DB delivery_results 테이블 행 */
+export interface DeliveryResultRow {
+  id: string;
+  lecture_id: string;
+  analysis_type: string;
+  timestamp_start: number;
+  timestamp_end: number;
+  detail: Record<string, string | number | boolean>;
+  created_at: string;
+}
+
+/** DB improvement_suggestions 테이블 행 */
+export interface ImprovementSuggestionRow {
+  id: string;
+  lecture_id: string;
+  slide_number: number;
+  suggestion_type: string;
+  content: string;
+  created_at: string;
+}
+
+// ─── DB Row → 도메인 타입 변환 함수 ───
+
+export function toLecture(row: LectureRow): Lecture {
+  return {
+    id: row.id,
+    userId: row.user_id,
+    title: row.title,
+    audioFileUrl: row.audio_file_url,
+    slideFileUrl: row.slide_file_url,
+    status: row.status as LectureStatus,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
+
+export function toCoverageResult(row: CoverageResultRow): CoverageResult {
+  return {
+    id: row.id,
+    lectureId: row.lecture_id,
+    slideNumber: row.slide_number,
+    coverageLevel: row.coverage_level as CoverageLevel,
+    detail: row.detail,
+    createdAt: row.created_at,
+  };
+}
+
+export function toDeliveryResult(row: DeliveryResultRow): DeliveryResult {
+  return {
+    id: row.id,
+    lectureId: row.lecture_id,
+    analysisType: row.analysis_type as DeliveryAnalysisType,
+    timestampStart: row.timestamp_start,
+    timestampEnd: row.timestamp_end,
+    detail: row.detail,
+    createdAt: row.created_at,
+  };
+}
+
+export function toImprovementSuggestion(
+  row: ImprovementSuggestionRow
+): ImprovementSuggestion {
+  return {
+    id: row.id,
+    lectureId: row.lecture_id,
+    slideNumber: row.slide_number,
+    suggestionType: row.suggestion_type as SuggestionType,
+    content: row.content,
+    createdAt: row.created_at,
+  };
+}

@@ -1,100 +1,31 @@
-// TODO: 실제 Supabase 서비스 연동 시 @supabase/supabase-js로 교체
-// import { createClient } from "@supabase/supabase-js";
-// export const supabase = createClient(
-//   process.env.NEXT_PUBLIC_SUPABASE_URL!,
-//   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-// );
+import { createClient } from "@supabase/supabase-js";
 
-/** stub 데이터 행 — 도메인 객체를 그대로 넣을 수 있도록 유연한 타입 */
-type StubValue =
-  | string
-  | number
-  | boolean
-  | null
-  | StubValue[]
-  | { [key: string]: StubValue };
-type StubRow = { [key: string]: StubValue };
-
-interface StubQueryResult<T = StubRow> {
-  data: T[] | T | null;
-  error: null;
+if (!process.env.NEXT_PUBLIC_SUPABASE_URL) {
+  throw new Error("Missing NEXT_PUBLIC_SUPABASE_URL environment variable");
 }
-
-interface StubStorageResult {
-  path: string;
-  error: null;
+if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
+  throw new Error("Missing SUPABASE_SERVICE_ROLE_KEY environment variable");
 }
 
 /**
- * Supabase의 쿼리 빌더를 흉내내는 thenable 체인 빌더.
- * `.select().eq().single()` 또는 `.select()` 단독 await 모두 지원한다.
+ * 서버 사이드 전용 Supabase 클라이언트 (Service Role Key — RLS bypass)
+ *
+ * 현재 인증이 Clerk stub 상태이므로 Service Role Key를 사용하여
+ * RLS 없이 모든 테이블에 접근한다.
+ * Clerk 연동 완료 후 Anon Key 기반 클라이언트와 분리 예정.
+ *
+ * ⚠️ export 이름을 `supabaseClient`로 유지하는 이유:
+ *   기존 테스트가 `vi.mock("@/lib/supabase", () => ({ supabaseClient: ... }))`
+ *   패턴으로 모킹하고 있어, 이름을 변경하면 모든 테스트를 수정해야 한다.
  */
-interface StubChainBuilder extends PromiseLike<StubQueryResult> {
-  eq: (column: string, value: string) => StubChainBuilder;
-  single: () => Promise<StubQueryResult>;
-  select: (columns?: string) => StubChainBuilder;
-}
+export const supabaseClient = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL,
+  process.env.SUPABASE_SERVICE_ROLE_KEY
+);
 
-interface StubQueryBuilder {
-  select: (columns?: string) => StubChainBuilder;
-  insert: (data: StubRow) => Promise<StubQueryResult>;
-  update: (data: StubRow) => StubChainBuilder;
-  eq: (column: string, value: string) => StubChainBuilder;
-  single: () => Promise<StubQueryResult>;
-}
-
-function createStubChainBuilder(
-  resolvedData: StubQueryResult = { data: [], error: null }
-): StubChainBuilder {
-  const builder: StubChainBuilder = {
-    eq: () => builder,
-    single: async () => ({ data: null, error: null }),
-    select: () => builder,
-    then<TResult1 = StubQueryResult, TResult2 = never>(
-      onfulfilled?:
-        | ((value: StubQueryResult) => TResult1 | PromiseLike<TResult1>)
-        | null
-        | undefined,
-      onrejected?:
-        | ((reason: Error) => TResult2 | PromiseLike<TResult2>)
-        | null
-        | undefined
-    ): PromiseLike<TResult1 | TResult2> {
-      return Promise.resolve(resolvedData).then(onfulfilled, onrejected);
-    },
-  };
-  return builder;
-}
-
-function createStubQueryBuilder(): StubQueryBuilder {
-  return {
-    select: () => createStubChainBuilder({ data: [], error: null }),
-    insert: async (data) => ({
-      data: { id: `stub-${Date.now()}`, ...data },
-      error: null,
-    }),
-    update: () => createStubChainBuilder(),
-    eq: () => createStubChainBuilder(),
-    single: async () => ({ data: null, error: null }),
-  };
-}
-
-export const supabaseClient = {
-  storage: {
-    upload: async (
-      path: string,
-      _file: Blob
-    ): Promise<StubStorageResult> => {
-      // TODO: 실제 Supabase Storage 연동 시 교체
-      return { path: `stub-storage/${path}`, error: null };
-    },
-    getPublicUrl: (path: string) => ({
-      data: { publicUrl: `https://stub.supabase.co/storage/${path}` },
-    }),
-  },
-  from: (_table: string): StubQueryBuilder => {
-    // TODO: 실제 Supabase DB 연동 시 교체
-    return createStubQueryBuilder();
-  },
-};
-
+/**
+ * supabaseAdmin — supabaseClient의 별칭 (의미적 구분용)
+ * API Route나 서버 컴포넌트에서 "관리자 권한 접근"을 명시하고 싶을 때 사용한다.
+ * 실제 인스턴스는 supabaseClient와 동일하다.
+ */
+export const supabaseAdmin = supabaseClient;

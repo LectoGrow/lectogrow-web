@@ -7,56 +7,65 @@ vi.mock("@/lib/auth", () => ({
   requireAuth: vi.fn().mockResolvedValue("stub-user-001"),
 }));
 
+// mock 데이터 변경 사유: API Route가 toCoverageResult/toDeliveryResult/toImprovementSuggestion
+// 변환 함수를 사용하여 snake_case DB Row → camelCase 도메인 타입으로 변환하므로,
+// mock 데이터도 DB Row 형태(snake_case)로 변경.
 const mockCoverage = [
   {
     id: "cov-1",
-    lectureId: "lecture-001",
-    slideNumber: 1,
-    coverageLevel: "sufficient",
+    lecture_id: "lecture-001",
+    slide_number: 1,
+    coverage_level: "sufficient",
     detail: { summary: "충분히 설명됨" },
+    created_at: "2025-01-01T00:00:00Z",
   },
   {
     id: "cov-2",
-    lectureId: "lecture-001",
-    slideNumber: 2,
-    coverageLevel: "insufficient",
+    lecture_id: "lecture-001",
+    slide_number: 2,
+    coverage_level: "insufficient",
     detail: { summary: "부족하게 설명됨" },
+    created_at: "2025-01-01T00:00:00Z",
   },
   {
     id: "cov-3",
-    lectureId: "lecture-001",
-    slideNumber: 3,
-    coverageLevel: "not_mentioned",
+    lecture_id: "lecture-001",
+    slide_number: 3,
+    coverage_level: "not_mentioned",
     detail: { summary: "언급 안 됨" },
+    created_at: "2025-01-01T00:00:00Z",
   },
 ];
 
 const mockDelivery = [
   {
     id: "del-1",
-    lectureId: "lecture-001",
-    analysisType: "speed",
-    timestampStart: 120,
-    timestampEnd: 180,
+    lecture_id: "lecture-001",
+    analysis_type: "speed",
+    timestamp_start: 120,
+    timestamp_end: 180,
     detail: { wpm: 210, assessment: "너무 빠름" },
+    created_at: "2025-01-01T00:00:00Z",
   },
   {
     id: "del-2",
-    lectureId: "lecture-001",
-    analysisType: "strength",
-    timestampStart: 300,
-    timestampEnd: 360,
+    lecture_id: "lecture-001",
+    analysis_type: "strength",
+    timestamp_start: 300,
+    timestamp_end: 360,
     detail: { assessment: "명확하고 밀도 있는 설명" },
+    created_at: "2025-01-01T00:00:00Z",
   },
 ];
 
 const mockSuggestions = [
   {
     id: "sug-1",
-    lectureId: "lecture-001",
-    slideNumber: 2,
-    suggestionType: "content",
+    lecture_id: "lecture-001",
+    slide_number: 2,
+    suggestion_type: "content",
     content: "이 페이지에서 다형성 개념 설명을 보완하세요",
+    created_at: "2025-01-01T00:00:00Z",
   },
 ];
 

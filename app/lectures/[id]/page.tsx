@@ -1,21 +1,38 @@
 import { LectureStatusBadge } from "../_components/lecture-status-badge";
+import { supabaseClient } from "@/lib/supabase";
+import { getCurrentUserId } from "@/lib/auth";
+import { notFound } from "next/navigation";
+import type { LectureRow } from "@/lib/types";
+import { toLecture } from "@/lib/types";
 
-// TODO: 실제 Supabase 연동 시 서버 컴포넌트 데이터 fetch
 export default async function LectureDetailPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  const userId = await getCurrentUserId();
 
-  // stub 데이터 — 실제 연동 시 API 또는 DB 직접 조회로 교체
+  const { data, error } = await supabaseClient
+    .from("lectures")
+    .select("*")
+    .eq("id", id)
+    .eq("user_id", userId)
+    .single();
+
+  if (error || !data) {
+    notFound();
+  }
+
+  const lecture = toLecture(data as LectureRow);
+
   return (
     <div>
       <h1>강의 상세</h1>
       <p>강의 ID: {id}</p>
-      <LectureStatusBadge status="processing" />
+      <h2>{lecture.title}</h2>
+      <LectureStatusBadge status={lecture.status} />
       <a href={`/lectures/${id}/report`}>리포트 보기</a>
     </div>
   );
 }
-

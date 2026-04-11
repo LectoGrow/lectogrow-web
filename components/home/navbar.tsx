@@ -1,16 +1,18 @@
 "use client";
 
+import Link from "next/link";
+
 export function Navbar() {
   return (
     <header className="site-nav">
       <div style={{ maxWidth: 1100, margin: "0 auto", padding: "0 1.5rem", height: "4rem", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         {/* Logo */}
-        <a href="/" style={{ display: "flex", alignItems: "center", gap: "0.5rem", textDecoration: "none" }}>
+        <Link href="/" style={{ display: "flex", alignItems: "center", gap: "0.5rem", textDecoration: "none" }}>
           <div style={{ width: 32, height: 32, borderRadius: 8, background: "#f97316", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontWeight: 900, fontSize: 14 }}>
             L
           </div>
           <span style={{ fontWeight: 700, fontSize: "1.0625rem", color: "#111827", letterSpacing: "-0.01em" }}>LectoGrow</span>
-        </a>
+        </Link>
 
         {/* CTA */}
         <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
