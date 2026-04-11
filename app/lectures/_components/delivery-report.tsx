@@ -23,24 +23,33 @@ function formatTimestamp(seconds: number): string {
 
 export function DeliveryReport({ results }: DeliveryReportProps) {
   if (results.length === 0) {
-    return <p>전달력 분석 결과가 없습니다</p>;
+    return (
+      <p style={{ color: "var(--gray-500)", fontSize: "0.875rem" }}>
+        전달력 분석 결과가 없습니다
+      </p>
+    );
   }
 
   return (
     <div>
-      <h2>전달력 분석</h2>
-      <ul>
-        {results.map((result) => (
-          <li key={result.id}>
-            <span>{ANALYSIS_TYPE_LABELS[result.analysisType]}</span>
-            <span>
+      {results.map((result) => (
+        <div
+          key={result.id}
+          className={`delivery-card delivery-card--${result.analysisType}`}
+        >
+          <div className="delivery-card-header">
+            <span
+              className={`delivery-card-type delivery-card-type--${result.analysisType}`}
+            >
+              {ANALYSIS_TYPE_LABELS[result.analysisType]}
+            </span>
+            <span className="delivery-card-time">
               {formatTimestamp(result.timestampStart)} ~{" "}
               {formatTimestamp(result.timestampEnd)}
             </span>
-          </li>
-        ))}
-      </ul>
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
-

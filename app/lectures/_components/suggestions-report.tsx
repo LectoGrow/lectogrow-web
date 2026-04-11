@@ -14,24 +14,27 @@ const SUGGESTION_TYPE_LABELS: Record<SuggestionType, string> = {
 
 export function SuggestionsReport({ suggestions }: SuggestionsReportProps) {
   if (suggestions.length === 0) {
-    return <p>보강 제안이 없습니다</p>;
+    return <p style={{ color: "var(--gray-500)", fontSize: "0.875rem" }}>보강 제안이 없습니다</p>;
   }
 
   return (
     <div>
-      <h2>AI 보강 제안</h2>
-      <ul>
-        {suggestions.map((suggestion) => (
-          <li key={suggestion.id}>
-            <span>슬라이드 {suggestion.slideNumber}</span>
-            <span>
+      {suggestions.map((suggestion) => (
+        <div
+          key={suggestion.id}
+          className={`suggestion-card suggestion-card--${suggestion.suggestionType}`}
+        >
+          <div className="suggestion-card-header">
+            <span className={`suggestion-card-type suggestion-card-type--${suggestion.suggestionType}`}>
               {SUGGESTION_TYPE_LABELS[suggestion.suggestionType]}
             </span>
-            <p>{suggestion.content}</p>
-          </li>
-        ))}
-      </ul>
+            <span className="suggestion-card-slide">
+              슬라이드 {suggestion.slideNumber}
+            </span>
+          </div>
+          <p className="suggestion-card-body">{suggestion.content}</p>
+        </div>
+      ))}
     </div>
   );
 }
-

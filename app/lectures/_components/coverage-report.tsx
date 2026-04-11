@@ -14,21 +14,24 @@ const COVERAGE_LABELS: Record<CoverageLevel, string> = {
 
 export function CoverageReport({ results }: CoverageReportProps) {
   if (results.length === 0) {
-    return <p>커버리지 분석 결과가 없습니다</p>;
+    return <p style={{ color: "var(--gray-500)", fontSize: "0.875rem" }}>커버리지 분석 결과가 없습니다</p>;
   }
 
   return (
-    <div>
-      <h2>슬라이드 커버리지 분석</h2>
-      <ul>
-        {results.map((result) => (
-          <li key={result.id}>
-            <span>슬라이드 {result.slideNumber}</span>
-            <span>{COVERAGE_LABELS[result.coverageLevel]}</span>
-          </li>
-        ))}
-      </ul>
+    <div className="content-card" style={{ padding: "0.5rem 1.25rem" }}>
+      {results.map((result) => (
+        <div key={result.id} className="coverage-row">
+          <span className="coverage-label">
+            슬라이드 {result.slideNumber}
+          </span>
+          <div className="coverage-bar">
+            <div className={`coverage-bar-fill coverage-bar-fill--${result.coverageLevel}`} />
+          </div>
+          <span className={`coverage-status coverage-status--${result.coverageLevel}`}>
+            {COVERAGE_LABELS[result.coverageLevel]}
+          </span>
+        </div>
+      ))}
     </div>
   );
 }
-

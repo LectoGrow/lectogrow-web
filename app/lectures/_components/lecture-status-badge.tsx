@@ -13,7 +13,17 @@ const STATUS_LABELS: Record<LectureStatus, string> = {
   failed: "분석 실패",
 };
 
-export function LectureStatusBadge({ status }: LectureStatusBadgeProps) {
-  return <span>{STATUS_LABELS[status]}</span>;
-}
+const STATUS_CLASS: Record<LectureStatus, string> = {
+  uploaded: "status-uploaded",
+  processing: "status-processing",
+  completed: "status-completed",
+  failed: "status-failed",
+};
 
+export function LectureStatusBadge({ status }: LectureStatusBadgeProps) {
+  return (
+    <span className={`status-badge ${STATUS_CLASS[status]}`}>
+      {STATUS_LABELS[status]}
+    </span>
+  );
+}
