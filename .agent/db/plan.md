@@ -4,6 +4,14 @@
 > 각 스텝 완료 시 `npm run validate` (typecheck + lint + test:run) 으로 검증한다  
 > 기존 73개 테스트를 깨뜨리지 않는 것이 최우선 원칙이다
 
+### ⛔ 테스트 코드 수정 원칙
+
+1. **테스트 코드는 정말 필요한 수정이 아니라면 수정하지 않는다.**
+2. **테스트를 임의로 통과시키기 위해 검증 조건을 느슨하게 바꾸는 행위는 절대 하지 않는다.**
+   - `getByText` → `getAllByText`, `exact: false` 추가, `getByLabelText` → `getElementById` 등으로 원본 검증 의도를 우회하는 것은 금지.
+3. 테스트가 실패하면 **테스트가 검증하는 컴포넌트(소스 코드)를 수정**하여 테스트가 기대하는 동작과 일치시킨다.
+4. 테스트 자체에 버그가 있거나, 소스 코드 변경으로 인해 테스트의 전제 조건이 무효화된 경우에만 테스트를 수정하되, 반드시 변경 사유를 명시한다.
+
 ---
 
 ## 전제 조건
@@ -382,7 +390,13 @@ export const supabaseClient = createClient(
 export const supabaseAdmin = supabaseClient;
 ```
 
-### 2-2. `__tests__/lib/supabase.test.ts` 수정
+### 2-2. 환경변수 연결 검증 (수동 — 1회성)
+
+STEP 2 코드 적용 후 `npm run dev`로 로컬 서버를 띄우고, 브라우저에서 대시보드(`/dashboard`)에 접근한다.
+콘솔에 `Missing NEXT_PUBLIC_SUPABASE_URL` 에러 없이 페이지가 뜨면 환경변수 연결 성공이다.
+추가로 Supabase Dashboard → Logs → API에서 해당 시간대에 요청이 찍히는지 확인한다.
+
+### 2-3. `__tests__/lib/supabase.test.ts` 수정
 
 기존 테스트는 stub의 동작을 직접 검증하므로 실제 클라이언트와 호환되지 않는다. **환경변수 없이도 테스트가 통과**하도록, `supabaseClient` 객체 존재 여부만 확인하는 최소 테스트로 교체한다.
 
@@ -621,7 +635,7 @@ export async function GET(_request: Request): Promise<Response> {
       .from("lectures")
       .select("*")
       .eq("user_id", userId)
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: false });줘
 
     if (error) {
       return Response.json(
@@ -1163,13 +1177,13 @@ npm run validate
 | 스텝 | 목표 | 핵심 산출물 | 테스트 수 | 상태 |
 |---|---|---|---|---|
 | **STEP 0** | DB 테이블 생성 & Storage 버킷 & 환경변수 정비 | 스키마 SQL 실행, 버킷 생성, env 파일 전략 확인 | 73 (변경 없음) | ✅ |
-| **STEP 1** | DB Row 타입 & 변환 함수 | `lib/types.ts` 확장 | 73 (변경 없음) | ⬜ |
-| **STEP 2** | `lib/supabase.ts` 실제 연결 | `createClient()` + 테스트 수정 | 73 (supabase.test.ts 재작성) | ⬜ |
-| **STEP 3** | POST/GET /api/lectures 교체 | Storage 업로드 + DB INSERT/SELECT | 73 (변경 없음) | ⬜ |
-| **STEP 4** | GET /api/lectures/[id] 교체 | DB 단건 조회 + userId 필터 | 73 (변경 없음) | ⬜ |
-| **STEP 5** | GET /api/lectures/[id]/report 교체 | 3테이블 병렬 조회 + 변환 | 73 (변경 없음) | ⬜ |
-| **STEP 6** | 페이지 컴포넌트 교체 | 서버 컴포넌트 DB 직접 조회 | 73 (변경 없음) | ⬜ |
-| **STEP 7** | 전체 통합 검증 | `npm run validate` 통과 | 73 전체 | ⬜ |
+| **STEP 1** | DB Row 타입 & 변환 함수 | `lib/types.ts` 확장 | 73 (변경 없음) | ✅ |
+| **STEP 2** | `lib/supabase.ts` 실제 연결 | `createClient()` + 테스트 수정 | 73 (supabase.test.ts 재작성) | ✅ |
+| **STEP 3** | POST/GET /api/lectures 교체 | Storage 업로드 + DB INSERT/SELECT | 73 (변경 없음) | ✅ |
+| **STEP 4** | GET /api/lectures/[id] 교체 | DB 단건 조회 + userId 필터 | 73 (변경 없음) | ✅ |
+| **STEP 5** | GET /api/lectures/[id]/report 교체 | 3테이블 병렬 조회 + 변환 | 73 (변경 없음) | ✅ |
+| **STEP 6** | 페이지 컴포넌트 교체 | 서버 컴포넌트 DB 직접 조회 | 73 (변경 없음) | ✅ |
+| **STEP 7** | 전체 통합 검증 | `npm run validate` 통과 | 73 전체 | ✅ |
 
 ---
 
