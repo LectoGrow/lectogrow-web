@@ -24,7 +24,7 @@ export default async function DashboardPage() {
         <div className="page-header-row">
           <h1 className="page-header-title">내 강의</h1>
           <Link href="/dashboard/new" className="btn-primary">
-            새 강의 업로드 →
+            새 강의 업로드
           </Link>
         </div>
       </div>
