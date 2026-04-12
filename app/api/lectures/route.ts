@@ -4,7 +4,7 @@ import { sqsClient } from "@/lib/sqs";
 import { lectureCreateSchema } from "@/lib/validators";
 import type { ApiResponse, Lecture, LectureRow } from "@/lib/types";
 import { toLecture } from "@/lib/types";
-import { buildAudioKey, buildSlideKey } from "@/lib/storage";
+import { buildAudioKey, buildSlideKey, getMimeType } from "@/lib/storage";
 
 export async function POST(request: Request): Promise<Response> {
   try {
@@ -70,10 +70,12 @@ export async function POST(request: Request): Promise<Response> {
     let slideKey: string | null = null;
 
     if (hasAudio) {
-      audioKey = buildAudioKey(userId, lectureId);
+      audioKey = buildAudioKey(userId, lectureId, audioFile.name);
       const { error: audioError } = await supabaseClient
         .storage.from("lecture-audio")
-        .upload(audioKey, audioFile);
+        .upload(audioKey, audioFile, {
+          contentType: getMimeType(audioFile.name),
+        });
 
       if (audioError) {
         return Response.json(
@@ -87,7 +89,9 @@ export async function POST(request: Request): Promise<Response> {
       slideKey = buildSlideKey(userId, lectureId, slideFile.name);
       const { error: slideError } = await supabaseClient
         .storage.from("lecture-slides")
-        .upload(slideKey, slideFile);
+        .upload(slideKey, slideFile, {
+          contentType: getMimeType(slideFile.name),
+        });
 
       if (slideError) {
         return Response.json(

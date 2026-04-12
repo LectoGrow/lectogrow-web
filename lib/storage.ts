@@ -1,9 +1,11 @@
 /**
  * 오디오 파일의 Storage key를 생성한다.
- * 형태: {userId}/{lectureId}/audio.mp4
+ * 원본 파일의 확장자를 유지한다.
+ * 형태: {userId}/{lectureId}/audio.{ext}  (예: audio.mp3, audio.mp4, audio.m4a)
  */
-export function buildAudioKey(userId: string, lectureId: string): string {
-  return `${userId}/${lectureId}/audio.mp4`;
+export function buildAudioKey(userId: string, lectureId: string, originalFileName: string): string {
+  const ext = extractExtension(originalFileName);
+  return `${userId}/${lectureId}/audio.${ext}`;
 }
 
 /**
@@ -30,3 +32,28 @@ export function extractExtension(fileName: string): string {
   return fileName.slice(dotIndex + 1).toLowerCase();
 }
 
+/**
+ * 파일 확장자로부터 MIME 타입을 반환한다.
+ * Supabase Storage 업로드 시 contentType을 명시하지 않으면
+ * 브라우저/서버가 MIME 타입을 잘못 추론하여 업로드 오류가 발생할 수 있다.
+ */
+const MIME_MAP: Record<string, string> = {
+  // 오디오
+  mp3: "audio/mpeg",
+  mp4: "audio/mp4",
+  m4a: "audio/mp4",
+  wav: "audio/wav",
+  ogg: "audio/ogg",
+  webm: "audio/webm",
+  aac: "audio/aac",
+  flac: "audio/flac",
+  // 슬라이드/문서
+  pdf: "application/pdf",
+  pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  ppt: "application/vnd.ms-powerpoint",
+};
+
+export function getMimeType(fileName: string): string {
+  const ext = extractExtension(fileName);
+  return MIME_MAP[ext] ?? "application/octet-stream";
+}
