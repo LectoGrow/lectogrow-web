@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { UserButton } from "@clerk/nextjs";
 
 export default function LecturesLayout({
   children,
@@ -63,6 +64,7 @@ export default function LecturesLayout({
             }}>
               새 강의 업로드
             </Link>
+            <UserButton />
           </nav>
         </div>
       </header>

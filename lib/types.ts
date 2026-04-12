@@ -104,8 +104,8 @@ export interface LectureRow {
   id: string;
   user_id: string;
   title: string;
-  audio_file_url: string | null;
-  slide_file_url: string | null;
+  audio_file_url: string | null;  // Storage key (e.g. "userId/lectureId/audio.mp4")
+  slide_file_url: string | null;  // Storage key (e.g. "userId/lectureId/original.pdf")
   status: string;
   created_at: string;
   updated_at: string;

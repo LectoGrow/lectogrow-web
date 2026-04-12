@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Show, UserButton } from "@clerk/nextjs";
 
 export function Navbar() {
   return (
@@ -16,12 +17,20 @@ export function Navbar() {
 
         {/* CTA */}
         <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-          <a href="/sign-in" className="btn-outline" style={{ padding: "0.5rem 1.125rem", fontSize: "0.875rem" }}>
-            로그인
-          </a>
-          <a href="/dashboard" className="btn-primary" style={{ padding: "0.5rem 1.125rem", fontSize: "0.875rem" }}>
-            대시보드 바로가기
-          </a>
+          <Show when="signed-out">
+            <Link href="/sign-in" className="btn-outline" style={{ padding: "0.5rem 1.125rem", fontSize: "0.875rem" }}>
+              로그인
+            </Link>
+            <Link href="/sign-up" className="btn-primary" style={{ padding: "0.5rem 1.125rem", fontSize: "0.875rem" }}>
+              시작하기
+            </Link>
+          </Show>
+          <Show when="signed-in">
+            <Link href="/dashboard" className="btn-primary" style={{ padding: "0.5rem 1.125rem", fontSize: "0.875rem" }}>
+              대시보드
+            </Link>
+            <UserButton />
+          </Show>
         </div>
       </div>
     </header>

@@ -18,10 +18,7 @@ vi.mock("@/lib/supabase", () => ({
       from: vi.fn().mockReturnValue({
         upload: vi
           .fn()
-          .mockResolvedValue({ data: { path: "audio/test.mp3" }, error: null }),
-        getPublicUrl: vi.fn().mockReturnValue({
-          data: { publicUrl: "https://stub.supabase.co/audio/test.mp3" },
-        }),
+          .mockResolvedValue({ data: { path: "user-001/lecture-001/audio.mp4" }, error: null }),
       }),
     },
     from: vi.fn().mockReturnValue({
@@ -39,6 +36,25 @@ vi.mock("@/lib/supabase", () => ({
               updated_at: "2025-01-01T00:00:00Z",
             },
             error: null,
+          }),
+        }),
+      })),
+      update: vi.fn().mockImplementation((updateData: Record<string, unknown>) => ({
+        eq: vi.fn().mockReturnValue({
+          select: vi.fn().mockReturnValue({
+            single: vi.fn().mockResolvedValue({
+              data: {
+                id: "lecture-001",
+                user_id: "stub-user-001",
+                title: "테스트 강의",
+                audio_file_url: updateData.audio_file_url ?? null,
+                slide_file_url: updateData.slide_file_url ?? null,
+                status: "uploaded",
+                created_at: "2025-01-01T00:00:00Z",
+                updated_at: "2025-01-01T00:00:00Z",
+              },
+              error: null,
+            }),
           }),
         }),
       })),

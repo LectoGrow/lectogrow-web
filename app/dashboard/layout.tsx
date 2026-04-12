@@ -1,6 +1,6 @@
 import Link from "next/link";
+import { UserButton } from "@clerk/nextjs";
 
-// TODO: Clerk 인증 가드 적용
 export default function DashboardLayout({
   children,
 }: {
@@ -84,6 +84,7 @@ export default function DashboardLayout({
             >
               새 강의 업로드
             </Link>
+            <UserButton />
           </nav>
         </div>
       </header>

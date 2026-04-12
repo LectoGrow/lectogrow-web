@@ -9,10 +9,7 @@ vi.mock("@/lib/supabase", () => ({
       from: vi.fn().mockReturnValue({
         upload: vi
           .fn()
-          .mockResolvedValue({ data: { path: "test/file.mp3" }, error: null }),
-        getPublicUrl: vi.fn().mockReturnValue({
-          data: { publicUrl: "https://test.supabase.co/storage/test/file.mp3" },
-        }),
+          .mockResolvedValue({ data: { path: "user-001/lecture-001/audio.mp4" }, error: null }),
       }),
     },
     from: vi.fn().mockReturnValue({

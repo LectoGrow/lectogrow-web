@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { LectureStatusBadge } from "../_components/lecture-status-badge";
+import { StatusPoller } from "../_components/status-poller";
 import { supabaseClient } from "@/lib/supabase";
 import { getCurrentUserId } from "@/lib/auth";
 import { notFound } from "next/navigation";
@@ -31,6 +32,7 @@ export default async function LectureDetailPage({
 
   return (
     <div style={{ maxWidth: 800, margin: "0 auto" }}>
+      <StatusPoller lectureId={id} status={lecture.status} />
       {/* Page Header */}
       <div className="page-header">
         <Link href="/dashboard" className="page-header-back">← 대시보드</Link>

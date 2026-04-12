@@ -4,6 +4,7 @@ import { sqsClient } from "@/lib/sqs";
 import { lectureCreateSchema } from "@/lib/validators";
 import type { ApiResponse, Lecture, LectureRow } from "@/lib/types";
 import { toLecture } from "@/lib/types";
+import { buildAudioKey, buildSlideKey } from "@/lib/storage";
 
 export async function POST(request: Request): Promise<Response> {
   try {
@@ -42,56 +43,14 @@ export async function POST(request: Request): Promise<Response> {
       );
     }
 
-    // 2. Supabase Storage에 파일 업로드 (존재하는 파일만)
-    let audioUrl: string | null = null;
-    let slideUrl: string | null = null;
-
-    if (hasAudio) {
-      const audioPath = `${userId}/${Date.now()}-${audioFile.name}`;
-      const { data: audioUpload, error: audioError } = await supabaseClient
-        .storage.from("lecture-audio")
-        .upload(audioPath, audioFile);
-
-      if (audioError) {
-        return Response.json(
-          { success: false, error: `오디오 업로드 실패: ${audioError.message}` } satisfies ApiResponse<never>,
-          { status: 500 },
-        );
-      }
-
-      const { data: audioUrlData } = supabaseClient
-        .storage.from("lecture-audio")
-        .getPublicUrl(audioUpload.path);
-      audioUrl = audioUrlData.publicUrl;
-    }
-
-    if (hasSlide) {
-      const slidePath = `${userId}/${Date.now()}-${slideFile.name}`;
-      const { data: slideUpload, error: slideError } = await supabaseClient
-        .storage.from("lecture-slides")
-        .upload(slidePath, slideFile);
-
-      if (slideError) {
-        return Response.json(
-          { success: false, error: `자료 업로드 실패: ${slideError.message}` } satisfies ApiResponse<never>,
-          { status: 500 },
-        );
-      }
-
-      const { data: slideUrlData } = supabaseClient
-        .storage.from("lecture-slides")
-        .getPublicUrl(slideUpload.path);
-      slideUrl = slideUrlData.publicUrl;
-    }
-
-    // 3. DB에 강의 레코드 생성 (UUID는 DB가 자동 생성)
+    // 2. DB에 강의 레코드 먼저 생성 (lectureId 확보)
     const { data: lectureRow, error: insertError } = await supabaseClient
       .from("lectures")
       .insert({
         user_id: userId,
         title: titleResult.data.title,
-        audio_file_url: audioUrl,
-        slide_file_url: slideUrl,
+        audio_file_url: null,
+        slide_file_url: null,
         status: "uploaded",
       })
       .select()
@@ -104,14 +63,66 @@ export async function POST(request: Request): Promise<Response> {
       );
     }
 
-    const lectureData = toLecture(lectureRow as LectureRow);
+    const lectureId = (lectureRow as LectureRow).id;
 
-    // 4. SQS에 분석 작업 메시지 전송
-    // TODO: 실제 SQS + FastAPI 연동 시 교체
+    // 3. Storage에 파일 업로드 (lectureId 기반 고정 key)
+    let audioKey: string | null = null;
+    let slideKey: string | null = null;
+
+    if (hasAudio) {
+      audioKey = buildAudioKey(userId, lectureId);
+      const { error: audioError } = await supabaseClient
+        .storage.from("lecture-audio")
+        .upload(audioKey, audioFile);
+
+      if (audioError) {
+        return Response.json(
+          { success: false, error: `오디오 업로드 실패: ${audioError.message}` } satisfies ApiResponse<never>,
+          { status: 500 },
+        );
+      }
+    }
+
+    if (hasSlide) {
+      slideKey = buildSlideKey(userId, lectureId, slideFile.name);
+      const { error: slideError } = await supabaseClient
+        .storage.from("lecture-slides")
+        .upload(slideKey, slideFile);
+
+      if (slideError) {
+        return Response.json(
+          { success: false, error: `자료 업로드 실패: ${slideError.message}` } satisfies ApiResponse<never>,
+          { status: 500 },
+        );
+      }
+    }
+
+    // 4. DB에 Storage key 업데이트
+    const { data: updatedRow, error: updateError } = await supabaseClient
+      .from("lectures")
+      .update({
+        audio_file_url: audioKey,
+        slide_file_url: slideKey,
+      })
+      .eq("id", lectureId)
+      .select()
+      .single();
+
+    if (updateError || !updatedRow) {
+      return Response.json(
+        { success: false, error: updateError?.message ?? "강의 업데이트 실패" } satisfies ApiResponse<never>,
+        { status: 500 },
+      );
+    }
+
+    const lectureData = toLecture(updatedRow as LectureRow);
+
+    // 5. SQS에 분석 작업 메시지 전송 (key 기반)
     await sqsClient.sendMessage({
-      lectureId: lectureData.id,
-      audioFileUrl: audioUrl ?? "",
-      slideFileUrl: slideUrl ?? "",
+      lectureId,
+      userId,
+      audioFileKey: audioKey ?? "",
+      slideFileKey: slideKey ?? "",
     });
 
     return Response.json(

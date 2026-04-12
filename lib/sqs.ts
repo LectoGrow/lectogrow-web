@@ -1,10 +1,10 @@
-// TODO: 실제 AWS SQS 연동 시 @aws-sdk/client-sqs로 교체
-// import { SQSClient, SendMessageCommand } from "@aws-sdk/client-sqs";
+import { SQSClient, SendMessageCommand } from "@aws-sdk/client-sqs";
 
 interface AnalysisJobMessage {
   lectureId: string;
-  audioFileUrl: string;
-  slideFileUrl: string;
+  userId: string;
+  audioFileKey: string;
+  slideFileKey: string;
 }
 
 interface SendMessageResult {
@@ -12,16 +12,44 @@ interface SendMessageResult {
   messageId: string;
 }
 
+const AWS_REGION = process.env.AWS_REGION;
+const SQS_QUEUE_URL = process.env.SQS_QUEUE_URL;
+
+if (!AWS_REGION) {
+  throw new Error("AWS_REGION 환경변수가 설정되지 않았습니다");
+}
+
+if (!SQS_QUEUE_URL) {
+  throw new Error("SQS_QUEUE_URL 환경변수가 설정되지 않았습니다");
+}
+
+const client = new SQSClient({
+  region: AWS_REGION,
+  credentials: {
+    accessKeyId: process.env.AWS_ACCESS_KEY_ID ?? "",
+    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY ?? "",
+  },
+});
+
 export const sqsClient = {
   sendMessage: async (
     message: AnalysisJobMessage
   ): Promise<SendMessageResult> => {
-    // TODO: 실제 AWS SQS 연동 시 교체
-    console.log("[SQS Stub] 분석 작업 메시지 전송:", message);
+    const command = new SendMessageCommand({
+      QueueUrl: SQS_QUEUE_URL,
+      MessageBody: JSON.stringify(message),
+      MessageAttributes: {
+        lectureId: {
+          DataType: "String",
+          StringValue: message.lectureId,
+        },
+      },
+    });
+
+    const response = await client.send(command);
     return {
       success: true,
-      messageId: `stub-msg-${Date.now()}`,
+      messageId: response.MessageId ?? `sqs-${Date.now()}`,
     };
   },
 };
-
