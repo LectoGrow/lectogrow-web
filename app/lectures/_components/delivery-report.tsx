@@ -13,6 +13,11 @@ const ANALYSIS_TYPE_LABELS: Record<DeliveryAnalysisType, string> = {
   strength: "강점 구간",
 };
 
+function stripTextPrefix(value: string | number | boolean): string {
+  const str = String(value);
+  return str.startsWith("text: ") ? str.slice("text: ".length) : str;
+}
+
 function formatTimestamp(seconds: number): string {
   const m = Math.floor(seconds / 60)
     .toString()
@@ -61,7 +66,7 @@ export function DeliveryReport({ results }: DeliveryReportProps) {
                   <span style={{ fontWeight: 600, color: "var(--gray-500)" }}>
                     {key}
                   </span>
-                  : {String(value)}
+                  : {stripTextPrefix(value)}
                 </p>
               ))}
             </div>

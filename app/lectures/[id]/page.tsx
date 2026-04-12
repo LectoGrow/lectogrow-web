@@ -38,7 +38,7 @@ export default async function LectureDetailPage({
       <StatusPoller lectureId={id} status={lecture.status} />
       {/* Page Header */}
       <div className="page-header">
-        <Link href="/dashboard" className="page-header-back">대시보드</Link>
+        <Link href="/dashboard" className="page-header-back">강의 목록</Link>
         <div className="page-header-row">
           <h1 className="page-header-title">{lecture.title}</h1>
           <div style={{ display: "flex", alignItems: "center", gap: "0.625rem" }}>

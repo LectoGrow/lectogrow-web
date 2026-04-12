@@ -27,7 +27,7 @@ export function Navbar() {
           </Show>
           <Show when="signed-in">
             <Link href="/dashboard" className="btn-primary" style={{ padding: "0.5rem 1.125rem", fontSize: "0.875rem" }}>
-              대시보드
+              강의 목록
             </Link>
             <UserButton />
           </Show>

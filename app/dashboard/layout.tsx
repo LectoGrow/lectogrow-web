@@ -72,7 +72,7 @@ export default function DashboardLayout({
                 fontSize: "0.875rem",
               }}
             >
-              내 강의
+              강의 목록
             </Link>
             <Link
               href="/dashboard/new"
