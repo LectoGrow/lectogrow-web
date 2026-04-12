@@ -38,19 +38,11 @@ export function extractExtension(fileName: string): string {
  * 브라우저/서버가 MIME 타입을 잘못 추론하여 업로드 오류가 발생할 수 있다.
  */
 const MIME_MAP: Record<string, string> = {
-  // 오디오
+  // 오디오 (mp3, m4a만 허용)
   mp3: "audio/mpeg",
-  mp4: "audio/mp4",
   m4a: "audio/mp4",
-  wav: "audio/wav",
-  ogg: "audio/ogg",
-  webm: "audio/webm",
-  aac: "audio/aac",
-  flac: "audio/flac",
-  // 슬라이드/문서
+  // 슬라이드 (pdf만 허용)
   pdf: "application/pdf",
-  pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-  ppt: "application/vnd.ms-powerpoint",
 };
 
 export function getMimeType(fileName: string): string {

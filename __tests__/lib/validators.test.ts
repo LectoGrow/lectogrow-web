@@ -118,29 +118,39 @@ describe("fileUploadMetaSchema", () => {
 
   it("mp4 오디오 타입을 통과시킨다", () => {
     const valid = {
-      audioFileName: "lecture.mp4",
-      audioFileType: "video/mp4",
+      audioFileName: "lecture.m4a",
+      audioFileType: "audio/mp4",
       slideFileName: "slides.pdf",
       slideFileType: "application/pdf",
     };
     expect(fileUploadMetaSchema.safeParse(valid).success).toBe(true);
   });
 
-  it("pptx 슬라이드 타입을 통과시킨다", () => {
-    const valid = {
+  it("pptx 슬라이드 타입을 거부한다", () => {
+    const invalid = {
       audioFileName: "lecture.mp3",
       audioFileType: "audio/mpeg",
       slideFileName: "slides.pptx",
       slideFileType:
         "application/vnd.openxmlformats-officedocument.presentationml.presentation",
     };
-    expect(fileUploadMetaSchema.safeParse(valid).success).toBe(true);
+    expect(fileUploadMetaSchema.safeParse(invalid).success).toBe(false);
   });
 
   it("지원하지 않는 오디오 형식을 거부한다", () => {
     const invalid = {
       audioFileName: "lecture.wav",
       audioFileType: "audio/wav",
+      slideFileName: "slides.pdf",
+      slideFileType: "application/pdf",
+    };
+    expect(fileUploadMetaSchema.safeParse(invalid).success).toBe(false);
+  });
+
+  it("video/mp4 타입을 거부한다 (m4a는 audio/mp4로 전송해야 함)", () => {
+    const invalid = {
+      audioFileName: "lecture.mp4",
+      audioFileType: "video/mp4",
       slideFileName: "slides.pdf",
       slideFileType: "application/pdf",
     };

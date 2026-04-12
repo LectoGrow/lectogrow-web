@@ -59,7 +59,7 @@ export function UploadForm({ onSubmit }: UploadFormProps) {
           ) : (
             <>
               <span className="upload-zone-text">강의 녹음 파일</span>
-              <span className="upload-zone-hint">mp3, mp4 지원 · 클릭하거나 드래그해서 선택 (선택)</span>
+              <span className="upload-zone-hint">mp3, m4a 지원 · 클릭하거나 드래그해서 선택 (선택)</span>
             </>
           )}
           <input
@@ -67,7 +67,7 @@ export function UploadForm({ onSubmit }: UploadFormProps) {
             name="audioFile"
             type="file"
             aria-label="강의 녹음 파일"
-            accept=".mp3,.mp4,audio/mpeg,video/mp4"
+            accept=".mp3,.m4a,audio/mpeg,audio/mp4"
             style={{ display: "none" }}
             onChange={(e) => setAudioName(e.target.files?.[0]?.name ?? null)}
           />
@@ -99,7 +99,7 @@ export function UploadForm({ onSubmit }: UploadFormProps) {
           ) : (
             <>
               <span className="upload-zone-text">강의자료 파일</span>
-              <span className="upload-zone-hint">PDF, PPT 지원 · 클릭하거나 드래그해서 선택 (선택)</span>
+              <span className="upload-zone-hint">PDF 지원 · 클릭하거나 드래그해서 선택 (선택)</span>
             </>
           )}
           <input
@@ -107,7 +107,7 @@ export function UploadForm({ onSubmit }: UploadFormProps) {
             name="slideFile"
             type="file"
             aria-label="강의자료 파일"
-            accept=".pdf,.ppt,.pptx,application/pdf,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation"
+            accept=".pdf,application/pdf"
             style={{ display: "none" }}
             onChange={(e) => setSlideName(e.target.files?.[0]?.name ?? null)}
           />

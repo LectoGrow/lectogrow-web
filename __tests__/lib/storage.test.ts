@@ -46,30 +46,18 @@ describe("getMimeType", () => {
     expect(getMimeType("강의녹음.mp3")).toBe("audio/mpeg");
   });
 
-  it("mp4 → audio/mp4", () => {
-    expect(getMimeType("lecture.mp4")).toBe("audio/mp4");
-  });
-
   it("m4a → audio/mp4", () => {
     expect(getMimeType("recording.m4a")).toBe("audio/mp4");
-  });
-
-  it("wav → audio/wav", () => {
-    expect(getMimeType("audio.wav")).toBe("audio/wav");
   });
 
   it("pdf → application/pdf", () => {
     expect(getMimeType("slides.pdf")).toBe("application/pdf");
   });
 
-  it("pptx → application/vnd.openxmlformats...", () => {
-    expect(getMimeType("slides.pptx")).toBe(
-      "application/vnd.openxmlformats-officedocument.presentationml.presentation"
-    );
-  });
-
-  it("알 수 없는 확장자 → application/octet-stream", () => {
+  it("지원하지 않는 확장자 → application/octet-stream", () => {
     expect(getMimeType("file.xyz")).toBe("application/octet-stream");
+    expect(getMimeType("audio.wav")).toBe("application/octet-stream");
+    expect(getMimeType("slides.pptx")).toBe("application/octet-stream");
   });
 });
 

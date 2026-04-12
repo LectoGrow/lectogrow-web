@@ -41,20 +41,15 @@ export const fileUploadMetaSchema = z.object({
   audioFileType: z
     .string()
     .refine(
-      (t) => ["audio/mpeg", "video/mp4", "audio/mp4"].includes(t),
-      "지원하지 않는 오디오 형식입니다 (mp3, mp4만 허용)"
+      (t) => ["audio/mpeg", "audio/mp4"].includes(t),
+      "지원하지 않는 오디오 형식입니다 (mp3, m4a만 허용)"
     ),
   slideFileName: z.string().min(1),
   slideFileType: z
     .string()
     .refine(
-      (t) =>
-        [
-          "application/pdf",
-          "application/vnd.ms-powerpoint",
-          "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-        ].includes(t),
-      "지원하지 않는 자료 형식입니다 (PDF, PPT만 허용)"
+      (t) => t === "application/pdf",
+      "지원하지 않는 자료 형식입니다 (PDF만 허용)"
     ),
 });
 

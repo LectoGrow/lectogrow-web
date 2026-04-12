@@ -48,6 +48,24 @@ export function DeliveryReport({ results }: DeliveryReportProps) {
               {formatTimestamp(result.timestampEnd)}
             </span>
           </div>
+          {Object.keys(result.detail).length > 0 && (
+            <div
+              style={{
+                padding: "0.5rem 0.875rem 0.75rem",
+                fontSize: "0.8125rem",
+                color: "var(--gray-700)",
+              }}
+            >
+              {Object.entries(result.detail).map(([key, value]) => (
+                <p key={key} style={{ margin: "0.125rem 0" }}>
+                  <span style={{ fontWeight: 600, color: "var(--gray-500)" }}>
+                    {key}
+                  </span>
+                  : {String(value)}
+                </p>
+              ))}
+            </div>
+          )}
         </div>
       ))}
     </div>

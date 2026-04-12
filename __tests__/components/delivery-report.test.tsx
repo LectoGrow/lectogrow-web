@@ -37,6 +37,12 @@ describe("DeliveryReport", () => {
     expect(screen.getByText("05:00 ~ 06:00")).toBeDefined();
   });
 
+  it("detail 필드의 내용을 표시한다", () => {
+    render(<DeliveryReport results={mockResults} />);
+    expect(screen.getByText(/210/)).toBeDefined();
+    expect(screen.getByText(/너무 빠름/)).toBeDefined();
+  });
+
   it("결과가 없으면 안내 메시지를 표시한다", () => {
     render(<DeliveryReport results={[]} />);
     expect(screen.getByText("전달력 분석 결과가 없습니다")).toBeDefined();

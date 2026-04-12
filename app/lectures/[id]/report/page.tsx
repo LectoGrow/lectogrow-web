@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { CoverageReport } from "../../_components/coverage-report";
 import { DeliveryReport } from "../../_components/delivery-report";
-import { SuggestionsReport } from "../../_components/suggestions-report";
+import { SlideAnalysisView } from "./_components/slide-analysis-view";
 import { supabaseClient } from "@/lib/supabase";
 import { requireAuth } from "@/lib/auth";
 import type {
@@ -71,7 +70,7 @@ export default async function ReportPage({
         </div>
       </div>
 
-      {/* Coverage */}
+      {/* 슬라이드별 통합 뷰 — 커버리지 + AI 제안 + 슬라이드 이미지 */}
       <section style={{ marginBottom: "2.5rem" }}>
         <h2 style={{
           fontSize: "1.125rem",
@@ -81,10 +80,14 @@ export default async function ReportPage({
         }}>
           슬라이드 커버리지 분석
         </h2>
-        <CoverageReport results={coverageResults} />
+        <SlideAnalysisView
+          lectureId={id}
+          coverageResults={coverageResults}
+          suggestions={suggestions}
+        />
       </section>
 
-      {/* Delivery */}
+      {/* 전달력 분석 */}
       <section style={{ marginBottom: "2.5rem" }}>
         <h2 style={{
           fontSize: "1.125rem",
@@ -95,19 +98,6 @@ export default async function ReportPage({
           전달력 분석
         </h2>
         <DeliveryReport results={deliveryResults} />
-      </section>
-
-      {/* Suggestions */}
-      <section style={{ marginBottom: "2.5rem" }}>
-        <h2 style={{
-          fontSize: "1.125rem",
-          fontWeight: 800,
-          color: "var(--gray-900)",
-          margin: "0 0 1.25rem",
-        }}>
-          AI 보강 제안
-        </h2>
-        <SuggestionsReport suggestions={suggestions} />
       </section>
     </div>
   );
