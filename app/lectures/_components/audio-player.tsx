@@ -65,14 +65,6 @@ export function AudioPlayer({ lectureId }: AudioPlayerProps) {
             강의 녹음 재생
           </p>
         </div>
-        <a
-          href={audioUrl}
-          download
-          className="btn-outline"
-          style={{ fontSize: "0.75rem", padding: "0.25rem 0.75rem" }}
-        >
-          다운로드
-        </a>
       </div>
       <audio ref={audioRef} controls src={audioUrl} style={{ width: "100%" }} />
     </div>

@@ -64,14 +64,6 @@ export function PdfViewer({ lectureId }: PdfViewerProps) {
             강의자료 보기
           </p>
         </div>
-        <a
-          href={slideUrl}
-          download
-          className="btn-outline"
-          style={{ fontSize: "0.75rem", padding: "0.25rem 0.75rem" }}
-        >
-          다운로드
-        </a>
       </div>
       <iframe
         src={slideUrl}
