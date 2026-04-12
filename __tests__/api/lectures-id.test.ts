@@ -1,15 +1,12 @@
 // @vitest-environment node
 import { describe, it, expect, vi } from "vitest";
-import { GET } from "@/app/api/lectures/[id]/route";
+import { GET, DELETE } from "@/app/api/lectures/[id]/route";
 import { apiUrl } from "@/__tests__/helpers/constants";
 
 vi.mock("@/lib/auth", () => ({
   requireAuth: vi.fn().mockResolvedValue("stub-user-001"),
 }));
 
-// mock 구조 변경 사유: API Route가 .eq("id", id).eq("user_id", userId).single()로
-// 두 번 eq()를 체이닝하게 변경됨. 또한 DB Row는 snake_case이고
-// toLecture()로 camelCase 변환을 거치므로, mock 데이터도 snake_case로 변경.
 vi.mock("@/lib/supabase", () => ({
   supabaseClient: {
     from: vi.fn().mockReturnValue({
@@ -30,6 +27,11 @@ vi.mock("@/lib/supabase", () => ({
               error: null,
             }),
           }),
+        }),
+      }),
+      delete: vi.fn().mockReturnValue({
+        eq: vi.fn().mockReturnValue({
+          eq: vi.fn().mockResolvedValue({ error: null }),
         }),
       }),
     }),
@@ -71,3 +73,19 @@ describe("GET /api/lectures/[id]", () => {
     expect(body.data.slideFileUrl).toBe("https://example.com/slides.pdf");
   });
 });
+
+describe("DELETE /api/lectures/[id]", () => {
+  it("강의를 성공적으로 삭제하고 200을 반환한다", async () => {
+    const request = new Request(apiUrl("/api/lectures/lecture-001"), {
+      method: "DELETE",
+    });
+    const context = { params: Promise.resolve({ id: "lecture-001" }) };
+
+    const response = await DELETE(request, context);
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(body.success).toBe(true);
+  });
+});
+

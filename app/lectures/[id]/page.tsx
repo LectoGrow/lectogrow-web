@@ -3,6 +3,7 @@ import { LectureStatusBadge } from "../_components/lecture-status-badge";
 import { StatusPoller } from "../_components/status-poller";
 import { AudioPlayer } from "../_components/audio-player";
 import { PdfViewer } from "../_components/pdf-viewer";
+import { DeleteLectureButton } from "../_components/delete-lecture-button";
 import { supabaseClient } from "@/lib/supabase";
 import { getCurrentUserId } from "@/lib/auth";
 import { notFound } from "next/navigation";
@@ -40,7 +41,10 @@ export default async function LectureDetailPage({
         <Link href="/dashboard" className="page-header-back">대시보드</Link>
         <div className="page-header-row">
           <h1 className="page-header-title">{lecture.title}</h1>
-          <LectureStatusBadge status={lecture.status} />
+          <div style={{ display: "flex", alignItems: "center", gap: "0.625rem" }}>
+            <LectureStatusBadge status={lecture.status} />
+            <DeleteLectureButton lectureId={id} />
+          </div>
         </div>
         <p className="page-header-desc">
           {new Date(lecture.createdAt).toLocaleDateString("ko-KR")} 등록
