@@ -30,7 +30,7 @@ export function UploadForm({ onSubmit }: UploadFormProps) {
           type="text"
           required
           className="form-input"
-          placeholder="예: GPU프로그래밍 1주차"
+          placeholder="예: 바이브코딩 기초 강의"
         />
       </div>
 
