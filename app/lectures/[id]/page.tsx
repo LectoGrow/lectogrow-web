@@ -92,7 +92,6 @@ export default async function LectureDetailPage({
             <p style={{ fontSize: "0.9375rem", color: "#dc2626", fontWeight: 600, margin: "0 0 1rem" }}>
               분석에 실패했습니다
             </p>
-            <button type="button" className="btn-outline">다시 시도</button>
           </div>
         )}
       </div>
