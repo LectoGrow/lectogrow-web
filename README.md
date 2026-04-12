@@ -1,36 +1,69 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# LectoGrow
 
-## Getting Started
+AI 기반 강의 분석 플랫폼. 강의 녹음과 슬라이드를 업로드하면 발표 전달력과 슬라이드 커버리지를 분석한 리포트를 생성한다.
 
-First, run the development server:
+## 주요 기능
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- 강의 녹음(mp3, m4a)과 슬라이드(PDF) 업로드
+- 발표 분석: 말하기 속도, 반복 표현, 핵심 내용 누락, 강점 구간
+- 슬라이드 커버리지 분석: 슬라이드별 설명 충분도 (sufficient / insufficient / not_mentioned)
+- AI 개선 제안: 슬라이드별 내용 보완, 예시 추가, 구조 개선 제안
+- 비동기 처리: 파일 업로드 후 분석이 백그라운드에서 진행되며 상태를 실시간으로 확인
+
+## 기술 스택
+
+| 분류 | 기술 |
+|------|------|
+| 프레임워크 | Next.js 16, React 19 |
+| 언어 | TypeScript |
+| 스타일 | Tailwind CSS v4 |
+| 인증 | Clerk |
+| 데이터베이스 / 스토리지 | Supabase |
+| 메시지 큐 | AWS SQS |
+| 유효성 검사 | Zod |
+| 테스트 | Vitest, Testing Library |
+
+## 설치 및 실행
+
+### 요구사항
+
+- Node.js 20 이상
+- npm
+
+### 환경 변수 설정
+
+프로젝트 루트에 `.env.local` 파일을 생성하고 아래 값을 설정한다.
+
+```
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=
+CLERK_SECRET_KEY=
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+SUPABASE_SERVICE_ROLE_KEY=
+AWS_REGION=
+AWS_ACCESS_KEY_ID=
+AWS_SECRET_ACCESS_KEY=
+SQS_QUEUE_URL=
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 실행
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm install
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+`http://localhost:3000`에서 확인한다.
 
-## Learn More
+### 빌드
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm run build
+npm run start
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### 검증
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run validate   # 타입 체크 + 린트 + 테스트 순서로 실행
+```
