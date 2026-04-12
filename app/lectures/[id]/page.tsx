@@ -35,7 +35,7 @@ export default async function LectureDetailPage({
       <StatusPoller lectureId={id} status={lecture.status} />
       {/* Page Header */}
       <div className="page-header">
-        <Link href="/dashboard" className="page-header-back">← 대시보드</Link>
+        <Link href="/dashboard" className="page-header-back">대시보드</Link>
         <div className="page-header-row">
           <h1 className="page-header-title">{lecture.title}</h1>
           <LectureStatusBadge status={lecture.status} />
@@ -104,7 +104,7 @@ export default async function LectureDetailPage({
               분석이 완료되었습니다. 리포트를 확인해보세요.
             </p>
             <Link href={`/lectures/${id}/report`} className="btn-primary">
-              분석 리포트 보기 →
+              분석 리포트 보기
             </Link>
           </div>
         )}
