@@ -70,6 +70,19 @@ export default async function ReportPage({
         </div>
       </div>
 
+      {/* 전달력 분석 */}
+      <section style={{ marginBottom: "2.5rem" }}>
+        <h2 style={{
+          fontSize: "1.125rem",
+          fontWeight: 800,
+          color: "var(--gray-900)",
+          margin: "0 0 1.25rem",
+        }}>
+          전달력 분석
+        </h2>
+        <DeliveryReport results={deliveryResults} />
+      </section>
+
       {/* 슬라이드별 통합 뷰 — 커버리지 + AI 제안 + 슬라이드 이미지 */}
       <section style={{ marginBottom: "2.5rem" }}>
         <h2 style={{
@@ -85,19 +98,6 @@ export default async function ReportPage({
           coverageResults={coverageResults}
           suggestions={suggestions}
         />
-      </section>
-
-      {/* 전달력 분석 */}
-      <section style={{ marginBottom: "2.5rem" }}>
-        <h2 style={{
-          fontSize: "1.125rem",
-          fontWeight: 800,
-          color: "var(--gray-900)",
-          margin: "0 0 1.25rem",
-        }}>
-          전달력 분석
-        </h2>
-        <DeliveryReport results={deliveryResults} />
       </section>
     </div>
   );

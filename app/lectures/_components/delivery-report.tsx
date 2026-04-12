@@ -13,14 +13,6 @@ const ANALYSIS_TYPE_LABELS: Record<DeliveryAnalysisType, string> = {
   strength: "강점 구간",
 };
 
-function formatTimestamp(seconds: number): string {
-  const m = Math.floor(seconds / 60)
-    .toString()
-    .padStart(2, "0");
-  const s = (seconds % 60).toString().padStart(2, "0");
-  return `${m}:${s}`;
-}
-
 export function DeliveryReport({ results }: DeliveryReportProps) {
   if (results.length === 0) {
     return (
@@ -43,15 +35,11 @@ export function DeliveryReport({ results }: DeliveryReportProps) {
             >
               {ANALYSIS_TYPE_LABELS[result.analysisType]}
             </span>
-            <span className="delivery-card-time">
-              {formatTimestamp(result.timestampStart)} ~{" "}
-              {formatTimestamp(result.timestampEnd)}
-            </span>
           </div>
           {Object.keys(result.detail).length > 0 && (
             <div
               style={{
-                padding: "0.5rem 0.875rem 0.75rem",
+                padding: "0.25rem 0 0.125rem",
                 fontSize: "0.8125rem",
                 color: "var(--gray-700)",
               }}

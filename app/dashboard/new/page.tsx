@@ -19,7 +19,7 @@ export default function NewLecturePage() {
     <div style={{ maxWidth: 640, margin: "0 auto" }}>
       <div className="page-header">
         <Link href="/dashboard" className="page-header-back">
-          ← 강의 목록
+          강의 목록
         </Link>
         <h1 className="page-header-title">새 강의 업로드</h1>
         <p className="page-header-desc">

@@ -521,9 +521,9 @@ body {
   border: 1.5px solid var(--border);
   border-left: 3px solid var(--gray-400);
   border-radius: 0 0.5rem 0.5rem 0;
-  padding: 1rem 1.25rem;
+  padding: 0.5rem 1rem;
 }
-.delivery-card + .delivery-card { margin-top: 0.75rem; }
+.delivery-card + .delivery-card { margin-top: 0.5rem; }
 .delivery-card--speed       { border-left-color: #d97706; }
 .delivery-card--repetition  { border-left-color: #7c3aed; }
 .delivery-card--key_missing { border-left-color: #dc2626; }
