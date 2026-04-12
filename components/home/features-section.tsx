@@ -2,9 +2,6 @@ const features = [
   { icon: "📊", title: "슬라이드 커버리지", desc: "각 슬라이드가 강의에서 충분히 설명됐는지 자동 분석합니다." },
   { icon: "🎙️", title: "전달력 분석", desc: "말하기 속도, 반복 표현, 핵심 누락, 강점 구간을 구간별로 분석합니다." },
   { icon: "💡", title: "AI 보강 제안", desc: "슬라이드별 내용 보강, 예시 추가, 구조 개선 제안을 받아보세요." },
-  { icon: "⚡", title: "빠른 분석 완료", desc: "업로드 후 평균 3분 이내에 전체 리포트가 완성됩니다." },
-  { icon: "📁", title: "다양한 파일 형식", desc: "MP3, MP4 음성/영상과 PDF, PPT, PPTX 슬라이드를 모두 지원합니다." },
-  { icon: "📈", title: "강의 이력 관리", desc: "모든 강의의 분석 결과를 대시보드에서 한눈에 관리합니다." },
 ];
 
 export function FeaturesSection() {

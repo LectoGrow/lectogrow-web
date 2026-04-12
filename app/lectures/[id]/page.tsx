@@ -75,9 +75,6 @@ export default async function LectureDetailPage({
             <div className="progress-bar" style={{ maxWidth: 400, margin: "0 auto 0.75rem" }}>
               <div className="progress-bar-fill" />
             </div>
-            <p style={{ fontSize: "0.75rem", color: "var(--gray-400)", margin: 0 }}>
-              예상 소요 시간: 약 3분
-            </p>
           </div>
         )}
         {lecture.status === "uploaded" && (

@@ -16,7 +16,6 @@ export function Footer() {
         </div>
         <div style={{ borderTop: "1px solid #1f2937", paddingTop: "1.5rem", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <p style={{ fontSize: "0.8125rem", margin: 0 }}>© 2026 LectoGrow. All rights reserved.</p>
-          <p style={{ fontSize: "0.8125rem", color: "#f97316", fontWeight: 600, margin: 0 }}>강의를 더 잘 가르치세요 🚀</p>
         </div>
       </div>
     </footer>

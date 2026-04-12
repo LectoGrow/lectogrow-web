@@ -22,15 +22,14 @@ export function HeroSection() {
           color: "#111827",
           margin: "0 0 1.25rem",
         }}>
-          강의를 업로드하면{" "}
-          <span className="text-orange-gradient">AI가 피드백</span>을<br />
-          자동으로 드립니다
+          <span style={{ display: "block", whiteSpace: "nowrap" }}>강의를 업로드하면 <span className="text-orange-gradient">AI가 피드백</span>을</span>
+          <span style={{ display: "block" }}>자동으로 드립니다.</span>
         </h1>
 
         {/* Sub */}
         <p style={{ fontSize: "1.125rem", color: "#6b7280", lineHeight: 1.7, margin: "0 0 2.5rem", maxWidth: 520, marginLeft: "auto", marginRight: "auto" }}>
           녹음 파일과 슬라이드를 올리면 커버리지 분석, 전달력 평가,
-          AI 보강 제안을 리포트로 받아보세요.
+          AI 보강 제안을 리포트로 받아보세요.줘
         </p>
 
         {/* CTA row */}
